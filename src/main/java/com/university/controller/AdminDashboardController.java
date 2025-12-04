@@ -4,10 +4,14 @@ import com.university.model.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
 import javafx.beans.property.SimpleStringProperty;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -33,7 +37,10 @@ public class AdminDashboardController {
     @FXML private TableColumn<User, String> roleColumn;
 
 
-    // TAB 2: ROUTINE MANAGEMENT
+    // TAB 2: STATISTICS
+    @FXML private BarChart<String, Number> studentChart;
+
+    // TAB 3: ROUTINE MANAGEMENT
 
     // Section A: Add Course
     @FXML private TextField courseCodeField;
@@ -74,6 +81,9 @@ public class AdminDashboardController {
         // Load teachers and courses
         loadTeachersIntoSelector();
         refreshCourseList();
+
+        // --- TAB 3 INITIALIZATION ---
+        loadStudentStatistics();
     }
 
 
@@ -102,12 +112,17 @@ public class AdminDashboardController {
         }
 
         // Save to database
-        databaseService.addUser(newUser);
-        statusLabel.setText("User created!");
+        if (databaseService.addUser(newUser)) {
+            statusLabel.setText("User created!");
+        } else {
+            statusLabel.setText("User ID already exists!");
+            return;
+        }
 
         // Update UI components
         loadUserData();
         loadTeachersIntoSelector();
+        loadStudentStatistics();
         clearUserFields();
     }
 
@@ -204,6 +219,23 @@ public class AdminDashboardController {
     // Clear input fields for Course Management
     private void clearCourseFields() {
         courseCodeField.clear(); courseTitleField.clear(); creditField.clear();
+    }
+
+    // Load student statistics into the BarChart
+    private void loadStudentStatistics() {
+        // Clear existing data
+        studentChart.getData().clear();
+
+        Map<String, Integer> batchCounts = databaseService.getStudentCountsByBatch();
+
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName("Students");
+
+        for (Map.Entry<String, Integer> entry : batchCounts.entrySet()) {
+            series.getData().add(new XYChart.Data<>(entry.getKey(), entry.getValue()));
+        }
+
+        studentChart.getData().add(series);
     }
 
     // Helper method to show alerts

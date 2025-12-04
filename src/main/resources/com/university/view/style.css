@@ -169,3 +169,104 @@
     -fx-text-fill: #1565c0; /* Primary color for selected tab text */
     -fx-font-weight: bold;
 }
+
+/* ==================================================================== */
+/* 7. ROUTINE CARDS (New Card Style)                                  */
+/* ==================================================================== */
+.scroll-pane-transparent {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.scroll-pane-transparent .viewport {
+    -fx-background-color: transparent;
+}
+
+.routine-container {
+    -fx-background-color: transparent;
+}
+
+.routine-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 15px;
+    -fx-padding: 15px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0, 0, 5);
+    -fx-border-color: #e0e0e0;
+    -fx-border-radius: 15px;
+    -fx-border-width: 1px;
+}
+
+.routine-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(21, 101, 192, 0.2), 15, 0, 0, 5);
+    -fx-scale-x: 1.01;
+    -fx-scale-y: 1.01;
+}
+
+.routine-day {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1565c0;
+}
+
+.routine-course-code {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #555555;
+}
+
+.routine-course-title {
+    -fx-font-size: 16px;
+    -fx-text-fill: #333333;
+}
+
+.routine-time-room {
+    -fx-font-size: 13px;
+    -fx-text-fill: #777777;
+    -fx-font-style: italic;
+}
+
+/* ==================================================================== */
+/* 8. CHAT MODERNIZATION (Bubbles)                                    */
+/* ==================================================================== */
+.chat-list-view {
+    -fx-background-color: #f2f7fb;
+    -fx-border-color: transparent;
+}
+
+.chat-list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 5px;
+}
+
+.chat-list-view .list-cell:empty {
+    -fx-background-color: transparent;
+}
+
+.chat-bubble {
+    -fx-background-radius: 15px;
+    -fx-padding: 10px 15px;
+    -fx-max-width: 400px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 5, 0, 0, 2);
+}
+
+.chat-bubble-self {
+    -fx-background-color: #e3f2fd; /* Light blue for self */
+    -fx-background-radius: 15px 15px 0 15px; /* Point to right */
+}
+
+.chat-bubble-other {
+    -fx-background-color: #ffffff; /* White for others */
+    -fx-background-radius: 15px 15px 15px 0; /* Point to left */
+}
+
+.chat-sender-name {
+    -fx-font-size: 11px;
+    -fx-text-fill: #666666;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 2px 0;
+}
+
+.chat-message-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: #333333;
+}

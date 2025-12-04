@@ -9,8 +9,13 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 
 import java.io.BufferedReader;
@@ -25,16 +30,12 @@ public class TeacherDashboardController {
 
 
     // FXML COMPONENTS (Routine Tab)
-    @FXML private TableView<RoutineSlot> teacherRoutineTable;
-    @FXML private TableColumn<RoutineSlot, String> dayCol;
-    @FXML private TableColumn<RoutineSlot, String> timeCol;
-    @FXML private TableColumn<RoutineSlot, String> subjectCol;
-    @FXML private TableColumn<RoutineSlot, String> roomCol;
+    @FXML private VBox routineContainer;
 
 
     // FXML COMPONENTS (Chat Tab)
     @FXML private ComboBox<String> chatCourseSelector; // Selector for class groups
-    @FXML private TextArea chatArea;
+    @FXML private ListView<HBox> chatListView;
     @FXML private TextField messageField;
     @FXML private Button sendButton;
     @FXML private Button logoutButton;
@@ -58,17 +59,10 @@ public class TeacherDashboardController {
 
     @FXML
     public void initialize() {
-        // Initialize chat area
-        if(chatArea != null) {
-            chatArea.setEditable(false);
-            chatArea.setText("Please select a class group to start chatting.\n");
+        // Initialize routine container
+        if (routineContainer != null) {
+            routineContainer.getChildren().clear();
         }
-
-        // Setup Routine Table columns using Lambda expressions
-        dayCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getDay()));
-        timeCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTime()));
-        subjectCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getCourseInfo()));
-        roomCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getRoomNo()));
     }
 
     // Method called from LoginController to pass teacher data
@@ -98,7 +92,7 @@ public class TeacherDashboardController {
 
         if (myClasses.isEmpty()) {
             chatCourseSelector.setPromptText("No Assigned Classes");
-            chatArea.setText("You have no assigned classes/groups yet.");
+            addSystemMessage("You have no assigned classes/groups yet.");
             return;
         }
 
@@ -134,8 +128,8 @@ public class TeacherDashboardController {
 
             // 2. Update UI
             Platform.runLater(() -> {
-                chatArea.clear();
-                chatArea.appendText("Joining Group: " + uniqueRoomName + "...\n");
+                chatListView.getItems().clear();
+                addSystemMessage("Joining Group: " + uniqueRoomName + "...");
             });
 
             // 3. Establish new connection
@@ -152,14 +146,60 @@ public class TeacherDashboardController {
             String incomingMessage;
             while (isRunning && (incomingMessage = reader.readLine()) != null) {
                 String finalMsg = incomingMessage;
-                Platform.runLater(() -> chatArea.appendText(finalMsg + "\n"));
+                Platform.runLater(() -> addMessageToChat(finalMsg));
             }
 
         } catch (IOException e) {
             if(isRunning) {
-                Platform.runLater(() -> chatArea.appendText("Connection closed or failed.\n"));
+                Platform.runLater(() -> addSystemMessage("Connection closed or failed."));
             }
         }
+    }
+
+    private void addSystemMessage(String text) {
+        Label label = new Label(text);
+        label.setStyle("-fx-text-fill: gray; -fx-font-style: italic;");
+        HBox container = new HBox(label);
+        container.setAlignment(Pos.CENTER);
+        chatListView.getItems().add(container);
+    }
+
+    private void addMessageToChat(String rawMessage) {
+        // Expected format: "User Name: Message Content" or "Server: ..."
+        boolean isServer = rawMessage.startsWith("Server: ");
+        if (isServer) {
+            addSystemMessage(rawMessage);
+            return;
+        }
+
+        String[] parts = rawMessage.split(": ", 2);
+        String sender = parts.length > 0 ? parts[0] : "Unknown";
+        String content = parts.length > 1 ? parts[1] : rawMessage;
+
+        // Teacher's own name has " (Teacher)" suffix in server logic? No, see JOIN string above.
+        // Wait, JOIN sends "Name (Teacher)". ChatServer broadcasts what?
+        // ChatServer broadcasts: "ClientName: Content". So if I sent "Name (Teacher)", then ClientName is "Name (Teacher)".
+
+        boolean isSelf = sender.equals(currentTeacher.getFullName() + " (Teacher)");
+
+        // Create Bubbles
+        VBox bubble = new VBox();
+        bubble.getStyleClass().add("chat-bubble");
+        bubble.getStyleClass().add(isSelf ? "chat-bubble-self" : "chat-bubble-other");
+
+        Label nameLabel = new Label(sender);
+        nameLabel.getStyleClass().add("chat-sender-name");
+
+        Text messageText = new Text(content);
+        messageText.getStyleClass().add("chat-message-text");
+        TextFlow textFlow = new TextFlow(messageText);
+
+        bubble.getChildren().addAll(nameLabel, textFlow);
+
+        HBox container = new HBox(bubble);
+        container.setAlignment(isSelf ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+        chatListView.getItems().add(container);
+        chatListView.scrollTo(chatListView.getItems().size() - 1);
     }
 
     @FXML
@@ -184,8 +224,31 @@ public class TeacherDashboardController {
                 .filter(slot -> slot.getTeacherName().equals(teacherFullName))
                 .collect(Collectors.toList());
 
-        ObservableList<RoutineSlot> observableList = FXCollections.observableArrayList(filteredSlots);
-        teacherRoutineTable.setItems(observableList);
+        routineContainer.getChildren().clear();
+
+        for (RoutineSlot slot : filteredSlots) {
+            routineContainer.getChildren().add(createRoutineCard(slot));
+        }
+    }
+
+    private VBox createRoutineCard(RoutineSlot slot) {
+        VBox card = new VBox(5);
+        card.getStyleClass().add("routine-card");
+
+        Label dayLabel = new Label(slot.getDay());
+        dayLabel.getStyleClass().add("routine-day");
+
+        Label courseCodeLabel = new Label(slot.getCourse().getCourseCode());
+        courseCodeLabel.getStyleClass().add("routine-course-code");
+
+        Label courseTitleLabel = new Label(slot.getCourse().getCourseTitle());
+        courseTitleLabel.getStyleClass().add("routine-course-title");
+
+        Label timeRoomLabel = new Label(slot.getTime() + " | Room: " + slot.getRoomNo() + " | Section: " + slot.getSection());
+        timeRoomLabel.getStyleClass().add("routine-time-room");
+
+        card.getChildren().addAll(dayLabel, courseCodeLabel, courseTitleLabel, timeRoomLabel);
+        return card;
     }
 
 

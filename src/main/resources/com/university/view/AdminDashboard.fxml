@@ -75,6 +75,26 @@
                             </AnchorPane>
                         </Tab>
 
+                        <Tab text="Statistics">
+                            <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" styleClass="root-background">
+                                <children>
+                                    <VBox alignment="CENTER" spacing="20.0" AnchorPane.bottomAnchor="15.0" AnchorPane.leftAnchor="15.0" AnchorPane.rightAnchor="15.0" AnchorPane.topAnchor="15.0">
+                                        <children>
+                                            <Label styleClass="login-header" text="Student Distribution by Batch" />
+                                            <javafx.scene.chart.BarChart fx:id="studentChart" legendVisible="false" title="Students per Batch">
+                                                <xAxis>
+                                                    <javafx.scene.chart.CategoryAxis label="Batch / Section" side="BOTTOM" />
+                                                </xAxis>
+                                                <yAxis>
+                                                    <javafx.scene.chart.NumberAxis label="Number of Students" side="LEFT" />
+                                                </yAxis>
+                                            </javafx.scene.chart.BarChart>
+                                        </children>
+                                    </VBox>
+                                </children>
+                            </AnchorPane>
+                        </Tab>
+
                         <Tab text="Routine Management">
 
                             <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" styleClass="root-background">

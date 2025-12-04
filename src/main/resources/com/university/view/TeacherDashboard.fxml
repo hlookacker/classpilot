@@ -42,14 +42,15 @@
                             <content>
                                 <AnchorPane prefHeight="200.0" prefWidth="200.0">
                                     <children>
-                                        <TableView fx:id="teacherRoutineTable" styleClass="table-view" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-                                            <columns>
-                                                <TableColumn fx:id="dayCol" text="Day" />
-                                                <TableColumn fx:id="timeCol" text="Time" />
-                                                <TableColumn fx:id="subjectCol" text="Subject &amp; Course" />
-                                                <TableColumn fx:id="roomCol" text="Room" />
-                                            </columns>
-                                        </TableView>
+                                        <javafx.scene.control.ScrollPane fitToWidth="true" styleClass="scroll-pane-transparent" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                                            <content>
+                                                <VBox fx:id="routineContainer" spacing="15.0" styleClass="routine-container">
+                                                    <padding>
+                                                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                                                    </padding>
+                                                </VBox>
+                                            </content>
+                                        </javafx.scene.control.ScrollPane>
                                     </children>
                                 </AnchorPane>
                             </content>
@@ -61,9 +62,8 @@
                                         <VBox spacing="10.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                                             <children>
                                                 <ComboBox fx:id="chatCourseSelector" maxWidth="1.7976931348623157E308" prefHeight="45.0" promptText="Select Class Group" styleClass="choice-box" />
-
-                                                <TextArea fx:id="chatArea" prefHeight="450.0" styleClass="text-area" VBox.vgrow="ALWAYS" />
-                                                <TextField fx:id="messageField" prefHeight="48.0" styleClass="text-input" />
+                                                <javafx.scene.control.ListView fx:id="chatListView" styleClass="chat-list-view" VBox.vgrow="ALWAYS" />
+                                                <TextField fx:id="messageField" prefHeight="48.0" promptText="Type a message..." styleClass="text-input" />
                                                 <Button fx:id="sendButton" mnemonicParsing="false" onAction="#onSendButtonClick" prefWidth="9999.0" styleClass="button" text="Send Message" />
                                             </children>
                                         </VBox>

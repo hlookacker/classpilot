@@ -2,6 +2,8 @@ package com.university.model;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class DatabaseService {
 
@@ -32,11 +34,31 @@ public class DatabaseService {
     public ArrayList<Course> getCourseList() { return courseList; }
     public ArrayList<RoutineSlot> getRoutineList() { return routineList; }
 
+    // --- Statistics ---
+
+    public Map<String, Integer> getStudentCountsByBatch() {
+        Map<String, Integer> batchCounts = new HashMap<>();
+        for (User user : userList) {
+            if (user instanceof Student) {
+                Student student = (Student) user;
+                String batch = student.getBatch();
+                batchCounts.put(batch, batchCounts.getOrDefault(batch, 0) + 1);
+            }
+        }
+        return batchCounts;
+    }
+
     // --- Add Methods ---
 
-    public void addUser(User user) {
+    public boolean addUser(User user) {
+        for (User u : userList) {
+            if (u.getUserId().equals(user.getUserId())) {
+                return false;
+            }
+        }
         userList.add(user);
         saveData(userList, USER_FILE);
+        return true;
     }
 
     public void addCourse(Course course) {
