@@ -102,8 +102,12 @@ public class AdminDashboardController {
         }
 
         // Save to database
-        databaseService.addUser(newUser);
-        statusLabel.setText("User created!");
+        if (databaseService.addUser(newUser)) {
+            statusLabel.setText("User created!");
+        } else {
+            statusLabel.setText("User ID already exists!");
+            return;
+        }
 
         // Update UI components
         loadUserData();
