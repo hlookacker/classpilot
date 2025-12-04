@@ -34,9 +34,15 @@ public class DatabaseService {
 
     // --- Add Methods ---
 
-    public void addUser(User user) {
+    public boolean addUser(User user) {
+        for (User u : userList) {
+            if (u.getUserId().equals(user.getUserId())) {
+                return false;
+            }
+        }
         userList.add(user);
         saveData(userList, USER_FILE);
+        return true;
     }
 
     public void addCourse(Course course) {
